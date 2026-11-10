@@ -16,14 +16,14 @@ Notable changes to the `agentsmd` skill. Pending entries sit under `## [Unreleas
 - Changed the audit: a new wording, heading, or file keeps the scope of a rule, and a scope is narrowed or widened only on repo evidence that the report names.
 - Changed Reporting into the one list of what the final answer says about context files: one sentence for each changed file, with the repo evidence when the scope of a rule changed, and one sentence for each thing that the skill tells the agent to report or to name for the user (a candidate, a conflict or contradiction, a blocker, a file left over its budget).
 
+### Fixed
+
+- Fixed two outdated runtime facts. The skill said that a nested `AGENTS.md` is injected when the agent reads a file, and that a file over 32 KB is truncated. The loader injects a nested file when any tool call names a path below the session root, including a path inside a shell command, and it delivers the file whole. Delivery is best-effort: the text arrives after the tool ran, and the loader examines a limited number of paths per call. Placement now weighs the cost of a late rule: a rule goes nested only when every trigger file sits in that subtree and a late arrival costs one corrective step, stays in root when a trigger file sits outside the subtree or when the first action can do damage that the next step cannot repair (a command with side effects, a secret read or printed), and gets a check when it must never be missed. The first worked example names the check that guards its migration ban, and its notes say on what evidence each rule keeps its scope.
+
 ### Removed
 
 - Removed `<important if="...">` blocks from the skill, its first worked example, its README and its glossary. The form was an unmeasured hypothesis whose eval was never run, and it joins a condition to an emphasis word. ADR 0001 records the retirement.
 - Removed the runtime fact about a "may or may not be relevant" caveat. It only supported the block form.
-
-### Fixed
-
-- Fixed two outdated runtime facts. The skill said that a nested `AGENTS.md` is injected when the agent reads a file, and that a file over 32 KB is truncated. The loader injects a nested file when any tool call names a path below the session root, including a path inside a shell command, and it delivers the file whole. Delivery is best-effort: the text arrives after the tool ran, and the loader examines a limited number of paths per call. Placement now weighs the cost of a late rule: a rule goes nested only when every trigger file sits in that subtree and a late arrival costs one corrective step, stays in root when a trigger file sits outside the subtree or when the first action can do damage that the next step cannot repair (a command with side effects, a secret read or printed), and gets a check when it must never be missed. The first worked example names the check that guards its migration ban, and its notes say on what evidence each rule keeps its scope.
 
 ## [1.1.0] - 2026-10-21
 
