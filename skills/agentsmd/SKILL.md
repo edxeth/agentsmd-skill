@@ -5,8 +5,8 @@ description: >-
   CLAUDE.md, root or nested: this description is not enough to edit them
   correctly. Also read it at the end of a coding task when the session showed
   a line of a loaded AGENTS.md to be false, such as an option that the tool
-  rejects or a path that does not exist, and when the user asks to record a
-  lesson.
+  rejects or a path that does not exist, or showed a convention there that the
+  existing code does not follow, and when the user asks to record a lesson.
 ---
 
 # agentsmd
@@ -16,7 +16,7 @@ Design and maintain `AGENTS.md` instruction hierarchies for Pi coding agents.
 Every instruction has two axes:
 
 - **Placement** — where it lives: root `AGENTS.md`, nested `AGENTS.md`, doc, skill, or executable check.
-- **Condition** — when it applies: Foundational rules (nearly every task in scope) stay bare; Conditional rules carry a trigger.
+- **Condition** — when it applies: Foundational rules (nearly every task in scope) stay bare; Conditional rules name their scope.
 
 Treat `AGENTS.md` as a versioned operating contract for future agents: exact commands, validation gates, directory boundaries, generated-file and secret rules, package-manager facts, known traps. Use the smallest durable instruction that prevents a future mistake. Notice durable lessons while you work; record only what stays true. The reader is always an agent: a sentence an agent cannot act on does not belong.
 
@@ -34,14 +34,14 @@ This boundary is fixed. Conflict precedence and the Placement table work inside 
 
 When you read this skill at the end of a coding task:
 
-1. Falsify before you add: for each line of a loaded or injected context file that names a path, command, test, directory, or setting you touched or ran, confirm it against what you saw. A contradicted line is a candidate for correction or deletion; a line you can neither confirm nor refute stays. One false line rarely travels alone: run the Reference check on that file.
+1. Falsify before you add: for each line of a loaded or injected context file that names a path, command, test, directory, or setting you touched or ran, confirm it against what you saw. A contradicted line is a candidate for correction or deletion; a line you can neither confirm nor refute stays. A convention that the existing code does not follow is a conflict, not a false line: edit the line only when the user says that it is outdated; otherwise make no edit, and report the conflict unless the line itself calls the code outdated. One false line rarely travels alone: run the Reference check on that file.
 2. List the lesson candidates: a command line that differs, word for word, from the command that worked; a new app or package; a generated file, secret, or migration with special rules; a trap you worked around; a wrong turn you took twice.
 3. Run each candidate, and each AGENTS.md edit you already made this session, through the Write Gate and Placement below.
-4. For each candidate that passes, make the smallest edit that "Audit and update" describes. In a file over its budget, an addition comes with a pruning pass of that file; when nothing in it can go, add anyway and say so in the report.
+4. For each candidate that passes, make the smallest edit that "Audit and update" describes. A new line must leave the file within its budget: prune or split first, and when neither is possible, make no edit and name the lesson as a candidate for the user.
 5. Run the Reference check on every file you edited.
 6. Report as Reporting describes.
 
-The check is complete when every candidate is recorded or rejected and every edited file has no unresolved Reference check hit.
+The check is complete when every candidate is recorded, rejected, or named for the user, and every edited file has no unresolved Reference check hit.
 
 ## Reference check
 
@@ -51,9 +51,9 @@ From the repo root, `sh "$PI_SKILL_DIR/scripts/check-refs.sh" <file>...` (withou
 
 The final answer covers context files only when there is something to tell:
 
-- After an edit: one sentence per changed file, with the change and its reason.
-- For a lesson with no home inside the project: one sentence that names it as a candidate for the user.
-- With no edit and no candidate: say nothing about context files. The exception is a session where the user invoked this skill (a `<skill name="agentsmd">` block in a user message) or asked for a context-file change. Then say in one sentence why nothing changed.
+- After an edit: one sentence per changed file, with the change and its reason, and with the repo evidence when the edit changed the scope of a rule.
+- For each thing that this skill tells you to report or to name for the user (a candidate, a conflict or contradiction, a blocker, a file left over its budget): one sentence that names it.
+- With neither: say nothing about context files. The exception is a session where the user invoked this skill (a `<skill name="agentsmd">` block in a user message) or asked for a context-file change. Then say in one sentence why nothing changed.
 
 ## Write Gate
 
@@ -68,16 +68,16 @@ Default to no edit. A candidate line passes only when it is:
 
 Commands pass the same gate. A manifest is any file at a repo or package root that names runnable commands, in any ecosystem: `package.json` or `deno.json` scripts, `Makefile`, `justfile`, or `Taskfile.yml` targets, `pyproject.toml`, `Cargo.toml`, `composer.json`, `mix.exs`, `build.gradle`. A command that a manifest already names fails criterion 2: agents read those files before they run anything. So does the default command of a toolchain (`cargo test`, `go test ./...`). Add a command only for a fact the manifest does not show: which one to run before handoff, a required wrapper, environment variable, or service, a slow or dangerous run, or a command with no manifest entry. Its What-it-does cell states that fact (`Full check. Run before handoff`), not a restatement of the name (`Runs the check suite`). Keep existing command lines: correct a stale one to the working command, deduplicate it, or scope it, but do not delete it for brevity. Never record a secret-bearing command (token, connection string, production endpoint) or a one-off destructive invocation — record the safe wrapper, or the fact without the secret. Keep package-only commands in that package's nested file so root stays bounded.
 
-Every line costs tokens on every request and is maintenance surface forever. The one controlled study found no adherence difference — prune for cost and maintenance, not for obedience. Prefer replacing, moving, or deleting stale guidance over appending; a good diff often reduces line count.
+Every line costs tokens on every request and is maintenance surface forever. The one controlled study of adherence and file length found no difference up to 500 lines — prune for cost and maintenance, not for obedience. Prefer replacing, moving, or deleting stale guidance over appending; a good diff often reduces line count.
 
 ## Placement
 
-Resolve the *where* axis before the *when* axis, starting from the trigger file: the file an agent edits or runs when the rule applies. The rule lives in the lowest context file in context before that edit, not nearest to where you learned the lesson.
+Resolve the *where* axis before the *when* axis, starting from the trigger file: the file an agent edits or runs when the rule applies. The rule lives in the lowest context file that covers every trigger file and reaches the agent in time (below), not nearest to where you learned the lesson.
 
 | Candidate guidance | Home |
 | --- | --- |
 | Always-relevant repo facts, and commands with a fact their manifest does not show | root `AGENTS.md` |
-| Rules whose trigger files all sit below one directory | nested `AGENTS.md` at the lowest directory whose descendants all need it |
+| Rules whose trigger files all sit below one directory | nested `AGENTS.md` at the lowest directory whose descendants all need it; root when a late rule cannot be repaired (below) |
 | Long architecture explanation | docs, with a short pointer in `AGENTS.md` if needed |
 | Reusable multi-step agent workflow | skill |
 | Mechanical invariant | script, test, linter, typecheck, CI, or Pi extension |
@@ -85,7 +85,7 @@ Resolve the *where* axis before the *when* axis, starting from the trigger file:
 | Machine, tool, or personal fact that is true outside this project | no file: name it as a candidate for the user |
 | Generic advice | nowhere |
 
-Root vs nested turns on one Pi fact: nested files never load at startup, but this setup injects them on read (see "Pi runtime facts"). Put rules in a nested file when every trigger file sits in that subtree; keep them in root — under a Condition — when a trigger file sits outside it or the rule must apply before any read in that subtree.
+Root vs nested turns on one Pi fact: nested files never load at startup, but this setup injects them, best-effort, when a tool call names a path below their directory (see "Pi runtime facts"), so a nested rule can reach the agent after its first action there. Put rules in a nested file when every trigger file sits in that subtree and a late rule costs one corrective step, as with a convention, a command, or a ban on an edit that can be reverted. Keep a rule in root, with its scope named, when a trigger file sits outside the subtree, or when the first action can do damage that the next step cannot repair: a command with side effects, a secret read or printed. A rule that must never be missed gets a check (Write Gate 4); neither file guarantees it.
 
 Nested files scale by size: a 5-bullet nested file beats a full template. Create one when a subtree has rules that would pollute root (`apps/web/AGENTS.md` for frontend conventions, `packages/db/AGENTS.md` for migration rules).
 
@@ -95,26 +95,26 @@ If a rule applies to only one file or one current task, do not create an `AGENTS
 
 Inside the chosen file:
 
-- Foundational content (project identity, project map, commands that pass the Write Gate) sits bare near the top — relevant to ~90 percent of tasks or more.
-- A single Conditional rule is a trigger-prefixed bullet: `- When touching packages/db/migrations: never edit a committed migration. Add a new one.`
-- A group of rules for one kind of work may use an `<important if="narrow trigger">` block. This form is unvalidated; trigger-prefixed bullets are the portable default. `$PI_SKILL_DIR/docs/adr/0001-conditional-relevance-blocks.md` records the status and the fallback plan.
+- Foundational content (project identity, boundary facts, commands that pass the Write Gate) sits bare near the top — relevant to ~90 percent of tasks or more.
+- A Conditional rule is a direct instruction that names its scope: `- Do not edit a committed migration in packages/db/migrations; add a new migration there instead.` Do not open a new rule with its condition (`- When touching ...: ...`). In such a rule a second sentence does not inherit the scope: repeat the scope or join the sentences.
+- Rules for one kind of work go under a plain heading that names it (`## UI in apps/web`), never inside an emphasis or condition tag such as `<important if="...">`.
+- An existing condition-first bullet stays until its file is rewritten for another reason. `$PI_SKILL_DIR/docs/adr/0001-conditional-relevance-blocks.md` records the evidence.
 
-Make each condition narrow — a condition matching most work adds no signal. `if="you are writing or modifying any code"` is worthless; `if="you are adding or modifying imports"` carries information.
+Make each scope narrow — a scope matching most work adds no signal. `in any code you write` is worthless; `in import statements` carries information.
 
-Keep conditioned guidance inline: a separate doc costs a search before it helps. Cut embedded code snippets — point at a file (`see src/server/db.ts for the access pattern`) — but keep short do/do-not pairs that prevent a known mistake.
+Keep scoped guidance inline: a separate doc costs a search before it helps. Cut embedded code snippets — point at a file (`see src/server/db.ts for the access pattern`) — but keep short do/do-not pairs that prevent a known mistake.
 
 ## File shape
 
-Order multi-concern files in layers: foundational bare content first, then conditioned sections. The loader states the file path at injection time, so the body never restates its own location; a nested file's heading may carry its own path to help humans tell equal-named files apart. With on-read injection active, do not point at a nested AGENTS.md from root: injection delivers it on the first subtree read, and a pointer invites a second, explicit read of content already in context. A root pointer is the delivery mechanism only when on-read injection is absent.
+Order multi-concern files in layers: foundational bare content first, then scoped sections. The loader states the file path at injection time, so the body never restates its own location; a nested file's heading may carry its own path to help humans tell equal-named files apart. With nested injection active, do not point at a nested AGENTS.md from root: injection normally delivers it with the first tool call that names a path in its subtree, and a pointer invites a second, explicit read of content already in context. A root pointer is the delivery mechanism only when nested injection is absent. Write no project map: an agent lists directories itself.
 
 ```md
 # AGENTS.md
 
 [one-line project identity]
 
-## Project map
-
-[top-level directories, each with the placement or boundary fact a listing does not show; nested-file pointers only without on-read injection]
+- [placement or boundary fact a listing does not show]
+- [single rule that names its scope]
 
 ## Commands
 
@@ -122,7 +122,9 @@ Order multi-concern files in layers: foundational bare content first, then condi
 | --- | --- |
 | `...` | ... |
 
-- When [narrow trigger]: [rule]
+## [kind of work, with its directory]
+
+- [rule]
 ```
 
 Use only layers with real content.
@@ -130,14 +132,14 @@ Use only layers with real content.
 ## Audit and update
 
 1. Discover the project's context files (`AGENTS.override.md` / `AGENTS.md` / `CLAUDE.md` variants). Read root first, then relevant nested files. Establish structure, package manager, and commands from repo files, not assumptions. Edit the active first-match file per directory — writing `AGENTS.md` beside a shadowing `AGENTS.override.md` or `CLAUDE.md` changes nothing.
-2. Classify each line: keep / sharpen / add Condition / move nested / move to doc, skill, or check / delete.
+2. Classify each line: keep / sharpen / add Condition / move nested / move to doc, skill, or check / delete. A new wording, heading, or file keeps the scope of the rule: narrow or widen it only on repo evidence, and name that evidence in the report.
 3. Resolve parent/nested contradictions by editing the narrower or staler project file. Report a contradiction with a file outside the project.
 4. Apply the smallest coherent edit — delete stale and generic lines, replace weak prose with exact commands, merge overlapping bullets, then add.
 5. Verify every path, command, test, and identifier you keep or add against the repo (the Reference check), and every command against its manifest or script. Before changing a sentence, grep the test suite for the file's path: a test may pin a sentence verbatim. Keep a pinned sentence as it is, or report the pin as a blocker; editing the test is outside this skill's scope. Never add a prose pin on a context file.
 
-Budgets are in words (`wc -w`; a long bullet hides as one line): root near 20 bullets and 500 words, nested 1 to 10 bullets under 300 words; over 1,000 root words is a prune signal, over 2,500 belongs in docs. Exceed a budget only with evidence. Run this audit, not only the wrap-up, when a file is over budget, has only grown over its last several commits, or held a line that proved false this session. A new bullet per new mistake, instead of fixing the underlying command or check, is a prune signal.
+Budgets are in words (`wc -w`; a long bullet hides as one line): a root file at most 1,000 words, a nested file at most 1,500. They are ceilings for cost and upkeep, not targets. A limit that a check of the repository enforces replaces them. Over budget: prune, or split rules into a nested file or a doc. Do not compress the wording to fit. When neither is possible, leave the file over its budget and report it (Reporting). Run this audit, not only the wrap-up, when a file is over budget, has only grown over its last several commits, or held a line that proved false this session. A new bullet per new mistake, instead of fixing the underlying command or check, is a prune signal.
 
-Completion criterion: cross-check every trap and every misstated command from this session against the file. A durable trap you ran into but did not write down is a miss, and a false line you read but left standing is a miss.
+Completion criterion: cross-check every trap and every misstated command from this session against the file. A durable trap you ran into but did not write down is a miss, and a false line you read but left standing is a miss. A lesson named as a candidate for the user is not a miss, and a convention conflict is never a false line.
 
 Report as Reporting describes.
 
@@ -149,7 +151,7 @@ Write for the agent that will act on the line, under context pressure: short bul
 
 Match register to scope. Repo and nested files stay machine-first. A greenfield file may keep founder language only while it steers a product decision code cannot yet express; the user's authored text is its evidence. Delete performed personality that changes nothing — when user-authored voice is ambiguous, keep it or ask rather than deciding silently.
 
-- Bad: `Run the appropriate tests.` Good: `For parser changes, run bun test parser.`
+- Bad: `Run the appropriate tests.` Good: `Run bun test parser after every parser change.`
 - Bad: `Make sure to follow best practices and keep things clean.` Good: `Use src/server/db.ts for database access; do not create new Prisma clients in route handlers.`
 - Bad: `Click Run in the IDE, or ask the maintainer to start the server.` Good: `Start the server with make run; it prints the port it listens on.`
 
@@ -164,7 +166,7 @@ This list gives session authority — which instruction wins when several are lo
 
 ## Handling uncertain edits
 
-- Small and clearly safe (correcting a command after package scripts changed, moving a local rule nested after confirming delivery — a parent pointer or on-read injection — deleting a line falsified by repo evidence): make it and explain briefly.
+- Small and clearly safe (correcting a command after package scripts changed, moving a local rule nested after confirming delivery — a parent pointer or nested injection — deleting a line falsified by repo evidence): make it and explain briefly.
 - Project policy (broad architecture rules, directory edit bans, validation expectations that cost significant time, creating several nested files at once): ask first.
 - Uncertain: name it as a candidate for the user.
 
@@ -173,8 +175,7 @@ This list gives session authority — which instruction wins when several are lo
 Verified facts driving the rules above:
 
 - Context files load at startup from the session's start directory, from every parent directory up to the filesystem root, and from user-level scopes. All concatenate into the system prompt inside `<project_instructions path="...">` tags, so the tag does not show that a file is in the project. `/reload` re-reads them; the startup set is fixed for the session.
-- Nested `AGENTS.md` files below the session root never load at startup. This setup injects them on read: reading a file below root prepends each `AGENTS.md` between it and the root to the read result, closest first, once per session (eligible again after compaction). Injection matches the exact filename `AGENTS.md` only and truncates a file over 32 KB.
-- Per directory, Pi loads the first match of `AGENTS.override.md`, `AGENTS.md`, `AGENTS.MD`, `CLAUDE.md`, `CLAUDE.MD`. This chain governs startup loading; on-read injection matches `AGENTS.md` exactly.
+- Nested `AGENTS.md` files below the session root never load at startup. This setup injects them (nested injection): when a tool call names a path below root, including a path inside a shell command, each `AGENTS.md` between that path and the root is delivered, closest first, once per session (eligible again after compaction). Delivery is best-effort: the text arrives after the tool ran, so the first write in a subtree can precede that subtree's rules, and the loader examines a limited number of paths per call, so a call that names many can leave a file undelivered. Injection matches the exact filename `AGENTS.md` only and delivers each file whole, whatever its size.
+- Per directory, Pi loads the first match of `AGENTS.override.md`, `AGENTS.md`, `AGENTS.MD`, `CLAUDE.md`, `CLAUDE.MD`. This chain governs startup loading; nested injection matches `AGENTS.md` exactly.
 - In a linked git worktree, the worktree's context file shadows the main checkout's file for that directory.
-- `--no-context-files` (`-nc`) disables startup loading and on-read injection.
-- Pi adds no "may or may not be relevant" caveat to injected context; `<important if>` is an unvalidated convention, not measured Pi behavior.
+- `--no-context-files` (`-nc`) disables startup loading and nested injection.

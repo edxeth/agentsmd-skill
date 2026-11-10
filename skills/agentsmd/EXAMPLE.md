@@ -1,6 +1,6 @@
 # Worked example: full rewrite of a flat root AGENTS.md
 
-Everything the example claims is evidenced here or in `package.json`, which defines exactly four scripts: `dev`, `test`, `typecheck`, `check` (run as `bun run <script>`).
+Everything the example claims is evidenced here or in `package.json`, which defines exactly four scripts: `dev`, `test`, `typecheck`, `check` (run as `bun run <script>`). `apps/web` holds the only UI code. The schema and every migration live in `packages/db`. `bun run check` runs `packages/db/scripts/check-migrations.ts`, which fails when a committed migration has changed.
 
 ## Input — messy flat root file
 
@@ -37,11 +37,7 @@ This is our full-stack app. We love clean code!
 
 Bun monorepo: Next.js web app, Express API, Prisma packages.
 
-## Project map
-
-- `apps/web/` — Next.js app (App Router).
-- `apps/api/` — Express REST API.
-- `packages/db/` — Prisma schema, client, migrations.
+- Use `src/server/db.ts` for database access; do not create new Prisma clients in route handlers.
 
 ## Commands
 
@@ -49,21 +45,18 @@ Bun monorepo: Next.js web app, Express API, Prisma packages.
 | --- | --- |
 | `bun run check` | Full check. Run before handoff |
 
-<important if="you are building or styling UI in apps/web">
+## UI in apps/web
 
 - Prefer server components unless the component needs browser state or effects.
 - Use Tailwind v4 utilities. Do not add CSS modules. See `src/app/` for the pattern.
-- For UI changes: `bun run test apps/web` plus `bun run typecheck`.
-</important>
-
-- When accessing the database from route handlers: use `src/server/db.ts`. Do not create new Prisma clients.
+- Run `bun run test apps/web` plus `bun run typecheck` after a UI change.
 ```
 
 ```md
 # packages/db/AGENTS.md
 
 - Schema changes require a migration in `packages/db/migrations`.
-- Never edit an existing committed migration. Add a new one.
+- Never edit an existing committed migration; add a new one instead. `scripts/check-migrations.ts` fails on such an edit.
 ```
 
 ## What was removed, and why
@@ -72,18 +65,18 @@ Bun monorepo: Next.js web app, Express API, Prisma packages.
 - Named exports, `const` vs `let`, strict equality — linter/formatter territory; enforce with tooling.
 - Functional components with TS props interfaces — imitable from existing `src/app` components.
 - "Today we are fixing login" — one-off task state.
+- The project structure list — one directory listing shows it, and the identity line already names the three parts.
 
 ## What was moved, and why
 
-- Migration rules → `packages/db/AGENTS.md`. Schema work always reads files under `packages/db`, so on-read injection delivers the file. The placement algorithm picks the lowest directory whose descendants all need the rules.
-- Web rules stayed in root, under a Condition. UI work does not always read `apps/web` files first, so root keeps the rules visible from the first turn.
+- Migration rules → `packages/db/AGENTS.md`. The schema and every migration live in `packages/db`, so the move changes the scope of neither rule, and the placement algorithm picks the lowest directory whose descendants all need the rules. Nested injection can deliver them after the first edit there; that costs one corrective step, because an edit of a committed migration can be reverted. The ban is an invariant, so the repo has a check for it, and the line names that check.
+- Web rules stayed in root, under a heading that names their scope. `apps/web` holds the only UI code, so the heading narrows no rule. UI work does not always touch `apps/web` files first, so root keeps the rules visible from the first turn.
 
 ## What was kept
 
-- `bun run check`, with its handoff fact in the What-it-does cell. The UI test and typecheck commands stay in the UI block, where their selection fact applies.
+- `bun run check`, with its handoff fact in the What-it-does cell. The UI test and typecheck commands stay in the UI section, where their selection fact applies.
 - `bun run dev` and plain `bun run test` are not added: `package.json` already names them and the file adds no fact about them.
-- The Prisma-client rule — a single root-relevant rule, so a trigger-prefixed bullet.
-- Project map — Foundational, stays bare.
+- The Prisma-client rule — kept as written: a direct instruction, and its ban already names its scope (route handlers).
 
 ## Second example: pruning an accreted nested file
 

@@ -8,12 +8,14 @@ lives, and when it applies.
 
 **Placement**:
 The *where* axis — which file a rule lives in: root AGENTS.md, nested AGENTS.md,
-docs, skill, or executable check. Resolved by the lowest common directory rule.
+docs, skill, or executable check. Resolved by the lowest common directory of
+the trigger files and by the cost of a late rule.
 _Avoid_: location
 
 **Condition**:
-The *when* axis — the task trigger that makes a rule relevant inside a loaded
-file. Expressed as an `<important if="...">` block or a trigger-prefixed bullet.
+The *when* axis — the kind of work that makes a rule relevant inside a loaded
+file. Expressed as a direct instruction that names its scope, or as a plain
+heading over a group of rules.
 _Avoid_: filter
 
 **Foundational**:
@@ -41,7 +43,9 @@ _Avoid_: config
 
 **Trigger file**:
 The file an agent edits or runs when a rule applies. Placement starts from it:
-the rule lives in the lowest context file that is in context before that edit.
+the rule lives in the lowest context file that covers every trigger file and
+reaches the agent in time. A nested file can arrive after the first action in
+its subtree.
 _Avoid_: source, origin
 
 **Checkable**:
