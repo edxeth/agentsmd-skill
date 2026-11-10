@@ -1,14 +1,12 @@
 ---
 name: agentsmd
 description: >-
-  Required final step of every coding task, including a one-line fix: before
-  your final answer, read this SKILL.md and check once for a line in AGENTS.md
-  that this session showed false, and for a durable lesson to record there,
-  such as a command that AGENTS.md misstates, a new app or package, or a
-  generated file, secret, migration, or trap with special rules. Use it
-  proactively. The user will not ask. Also read it before you create, update,
-  or prune any AGENTS.md or CLAUDE.md, root or nested. This description is not
-  enough to edit them correctly.
+  Read this SKILL.md before you create, update, or prune any AGENTS.md or
+  CLAUDE.md, root or nested: this description is not enough to edit them
+  correctly. Also read it at the end of a coding task when the session showed
+  a line of a loaded AGENTS.md to be false, such as an option that the tool
+  rejects or a path that does not exist, and when the user asks to record a
+  lesson.
 ---
 
 # agentsmd

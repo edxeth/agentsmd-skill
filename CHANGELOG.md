@@ -4,6 +4,10 @@ Notable changes to the `agentsmd` skill. Pending entries sit under `## [Unreleas
 
 ## [Unreleased]
 
+### Changed
+
+- Changed the always-loaded description from a required final step of every coding task to two conditions: before a create, update or prune of an `AGENTS.md` or `CLAUDE.md`, and at the end of a coding task when the session showed a line of a loaded `AGENTS.md` to be false or the user asks to record a lesson. Observations from 21 days of sessions under the old description: the skill was opened in 156 of 531 parent sessions; the sessions of one repository made 207 `AGENTS.md` edit calls in 101 sessions; and one nested file there was 22 KB on a feature branch against 7 KB on the main branch.
+
 ## [1.1.0] - 2026-10-21
 
 ### New Features

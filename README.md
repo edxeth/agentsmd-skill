@@ -22,7 +22,7 @@ npx skills add edxeth/agentsmd-skill
 
 ### agentsmd
 
-Create, update, audit, split, and prune AGENTS.md files, root or nested. The description makes the skill a required final step of every coding task: the agent reads the body before its final answer and runs the wrap-up check. It edits only context files inside the git repository of the session. Its final answer mentions context files only when a file changed or a lesson needs the user's decision. The agent also reads it before any AGENTS.md or CLAUDE.md edit.
+Create, update, audit, split, and prune AGENTS.md files, root or nested. The description makes the agent read the body before it creates, updates or prunes an `AGENTS.md` or `CLAUDE.md`. It also makes the agent read the body at the end of a coding task when the session showed a line of a loaded `AGENTS.md` to be false, or when the user asks to record a lesson; in that case the agent runs the wrap-up check. It edits only context files inside the git repository of the session. Its final answer mentions context files only when a file changed or a lesson needs the user's decision. The agent also reads it before any AGENTS.md or CLAUDE.md edit.
 
 Field-tested in live sessions on production codebases (vuejs/core, Effect-TS): manual invocation produced near-textbook output with evidence-based refusals. A live Pi benchmark with low-cost models like GLM-5.3-Flash and GPT-6-Luna (10 runs per scenario) measured autonomous firing on four coding tasks and a read-only question. The final AGENTS.md was correct in 100 of 100 runs. The agent read the skill in 78 of 80 coding runs and in 0 of 20 question runs.
 
