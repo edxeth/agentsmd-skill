@@ -26,8 +26,6 @@ Create, update, audit, split, and prune AGENTS.md files, root or nested. The des
 
 Field-tested in live sessions on production codebases (vuejs/core, Effect-TS): manual invocation produced near-textbook output with evidence-based refusals. A live Pi benchmark with low-cost models like GLM-5.3-Flash and GPT-6-Luna (10 runs per scenario) measured autonomous firing on four coding tasks and a read-only question. The final AGENTS.md was correct in 100 of 100 runs. The agent read the skill in 78 of 80 coding runs and in 0 of 20 question runs.
 
-Pairs with Matt Pocock's writing-for-agents — see [Recommended companions](#recommended-companions).
-
 ## What's inside
 
 - **Write Gate** — six criteria each instruction must pass before it is written; measurements, plans, listings, paraphrases of docs, and claims nothing can check fail it
@@ -44,13 +42,9 @@ Pairs with Matt Pocock's writing-for-agents — see [Recommended companions](#re
 
 ## Recommended companions
 
-### [writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents)
-
-The skill body references `/writing-for-agents` for full rewrites of bloated instruction files. With both installed, its full doctrine — pruning, information hierarchy, context pointers — arrives automatically. Without it, the skill falls back to its own Writing style rules and never searches for the missing skill.
-
 ### [pi-better-skills](https://github.com/edxeth/pi-better-skills)
 
-Injects referenced skills' bodies whenever a skill loads, and resolves skill-bundled file paths. This is what turns the `/writing-for-agents` reference into the full doctrine instead of a bare name.
+Resolves skill-bundled file paths, so `scripts/check-refs.sh` and `EXAMPLE.md` open from the skill's folder in any project.
 
 ```bash
 pi install git:github.com/edxeth/pi-better-skills

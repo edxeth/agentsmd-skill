@@ -143,7 +143,7 @@ Completion criterion: cross-check every trap and every misstated command from th
 
 Report as Reporting describes.
 
-For a full rewrite of a bloated file, use `/writing-for-agents` if it is installed and apply its pruning and hierarchy rules to the rewrite; if absent, do not search for it — apply the Writing style rules below. `$PI_SKILL_DIR/EXAMPLE.md` walks a full rewrite and the pruning of an accreted nested file end to end.
+For a full rewrite of a bloated file, apply the Writing style rules below. `$PI_SKILL_DIR/EXAMPLE.md` walks a full rewrite and the pruning of an accreted nested file end to end.
 
 ## Writing style
 

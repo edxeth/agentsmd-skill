@@ -24,6 +24,7 @@ Notable changes to the `agentsmd` skill. Pending entries sit under `## [Unreleas
 
 - Removed `<important if="...">` blocks from the skill, its first worked example, its README and its glossary. The form was an unmeasured hypothesis whose eval was never run, and it joins a condition to an emphasis word. ADR 0001 records the retirement.
 - Removed the runtime fact about a "may or may not be relevant" caveat. It only supported the block form.
+- Removed the pointer to `/writing-for-agents` for full rewrites, and that skill from the README's recommended companions. With pi-better-skills set to inject referenced skills (`PI_BETTER_SKILLS_INJECT_REFERENCES=1`), every load of this skill also loaded that skill's body, about 1,800 words, including the end-of-task check that rarely rewrites a file. Its rules on coined terms and metaphors also clash with the `technical-writing` and `unslop` skills. A full rewrite now follows this skill's own Writing style rules.
 
 ## [1.1.0] - 2026-10-21
 
