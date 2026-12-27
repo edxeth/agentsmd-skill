@@ -4,6 +4,8 @@ Notable changes to the `agentsmd` skill. Pending entries sit under `## [Unreleas
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-28
+
 ### Changed
 
 - Changed the always-loaded description from a required final step of every coding task to two conditions: before a create, update or prune of an `AGENTS.md` or `CLAUDE.md`, and at the end of a coding task when the session showed a line of a loaded `AGENTS.md` to be false or the user asks to record a lesson. Observations from 21 days of sessions under the old description: the skill was opened in 156 of 531 parent sessions; the sessions of one repository made 207 `AGENTS.md` edit calls in 101 sessions; and one nested file there was 22 KB on a feature branch against 7 KB on the main branch.
@@ -12,7 +14,6 @@ Notable changes to the `agentsmd` skill. Pending entries sit under `## [Unreleas
 - Changed the file-shape template: it has no "Project map" section. A file keeps the placement and boundary facts that a listing does not show, and the first worked example no longer keeps a directory list. Gloaguen et al. (arXiv 2602.11988) found that repository overviews did not bring agents to the relevant files sooner, and the Write Gate already rejected a plain listing.
 - Changed the description and the wrap-up's falsification step to cover a convention that the existing code does not follow. Such a line is a conflict, not a false line: the agent edits it only when the user says that the line is outdated. Otherwise it makes no edit, and it reports the conflict in one sentence unless the line itself calls the code outdated. Xu and Wu (arXiv 2610.30571) found that agents followed an outdated instruction file over the existing code in 90.1% of choices.
 - Changed the sentence on length and adherence in the Write Gate: it now names what the one controlled study of adherence and file length tested (files up to 500 lines).
-
 - Changed the audit: a new wording, heading, or file keeps the scope of a rule, and a scope is narrowed or widened only on repo evidence that the report names.
 - Changed Reporting into the one list of what the final answer says about context files: one sentence for each changed file, with the repo evidence when the scope of a rule changed, and one sentence for each thing that the skill tells the agent to report or to name for the user (a candidate, a conflict or contradiction, a blocker, a file left over its budget).
 
